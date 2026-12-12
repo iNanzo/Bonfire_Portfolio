@@ -50,6 +50,7 @@ import '../styles.css';
 import './visualizer.css';
 import { applyCssPalette, base } from '../palette.js';
 import { effects } from '../effects.js';
+import { OFF } from '../bonfire/stillFx.js';
 import { startingEquipment } from '../content.js';
 import { elementOr } from '../elements.js';
 import { installDitherPatterns } from '../ui/dither.js';
@@ -189,6 +190,8 @@ function onFrame(dt) {
   const f = (ctx.engine?.source && ctx.heard.take()) || IDLE;
   ctx.lastFeatures = f;
   ctx.director.update(f, dt);
+  // Keep the full scene visible in Live after Spotlight, Iris Snap or a breakdown sets the shared iris.
+  ctx.fire.glitch.iris = OFF.iris;
   ctx.fire.hear?.(f, dt);
   if (ctx.engine?.source) ctx.drawHud(f, dt);
 }

@@ -543,6 +543,15 @@ test('a short screen keeps most of the dialog for the settings; a phone reads th
   expect([...errors, ...phoneErrors]).toEqual([]);
 });
 
+test('Live keeps the iris open even when a setup forces Spotlight and Cinema on', async ({ page }) => {
+  await open(page, '?bench');
+  await page.evaluate(() => Object.assign(window.__viz.settings, { spotlight: 'on', cinema: 'on' }));
+  await page.click('[data-source="demo"]');
+  // Wait for the layers to take effect before checking the same frame's iris.
+  await page.waitForFunction(() => window.__viz.fire.glitch.letterbox > 0);
+  expect(await page.evaluate(() => window.__viz.fire.glitch.iris)).toBe(2);
+});
+
 test('Frame Rate 30 caps how often the picture is drawn; Display takes the cap off; it isn’t in a setup', async ({
   page,
 }) => {
