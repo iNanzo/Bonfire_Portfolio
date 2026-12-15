@@ -5,14 +5,14 @@
 // (src/gate/crypto.js, the same PBKDF2 the admin hashes with), the switches (src/gate/pages.js:
 // everything locked but the invitation), the rules (contentRules.js validateGate: on needs a
 // key, no plaintext anywhere) and the build (vite.config.js: the check in each locked page and
-// in the Reliquary page, the lock page's config, a sitemap without locked routes, the lock
+// in the standalone games, the lock page's config, a sitemap without locked routes, the lock
 // page's first load kept lean). The lock page's words are content's: never pinned here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, pbkdf2Sync, randomBytes } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import vm from 'node:vm';
 import { validateContent, validateGate } from '../src/contentRules.js';
 import { gateCheck, gateScript, safeDestination } from '../src/gate/check.js';
@@ -406,7 +406,7 @@ test('the lock page gets its config inline (dev too), escaped so no word can end
   }
 });
 
-test('the build: the Reliquary page (public/, no HTML transform) gets the check in its head too', async () => {
+test('the build: both standalone games in public/ get the check first in the head', async () => {
   const page =
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>R</title></head><body>game</body></html>';
   for (const [g, locked] of [
@@ -417,23 +417,19 @@ test('the build: the Reliquary page (public/, no HTML transform) gets the check 
     const { dir, file } = tempContent(g);
     try {
       const out = join(dir, 'dist');
-      mkdirSync(join(out, 'games'), { recursive: true });
-      writeFileSync(join(out, 'games', 'reliquary.html'), page);
+      const games = [join(out, 'games', 'reliquary.html'), join(out, 'bloodline', 'index.html')];
+      for (const game of games) {
+        mkdirSync(dirname(game), { recursive: true });
+        writeFileSync(game, page);
+      }
       const p = await plugin(file, 'build', out);
       await p.closeBundle();
-      const html = readFileSync(join(out, 'games', 'reliquary.html'), 'utf8');
-      if (!locked) assert.equal(html, page, 'left as it is');
-      else {
-        assert.ok(
-          html.startsWith(
-            `<!doctype html><html lang="en"><head><script data-gate>${gateScript(tokenFor(g.key), '/')}</script><meta`,
-          ),
-          'first in its head',
-        );
-        assert.ok(html.endsWith('<body>game</body></html>'), 'the rest as it was');
-        await p.closeBundle();
-        assert.equal(readFileSync(join(out, 'games', 'reliquary.html'), 'utf8'), html, 'once, however often it runs');
-      }
+      const expected = locked
+        ? page.replace('<head>', () => `<head><script data-gate>${gateScript(tokenFor(g.key), '/')}</script>`)
+        : page;
+      for (const game of games) assert.equal(readFileSync(game, 'utf8'), expected, game);
+      await p.closeBundle();
+      for (const game of games) assert.equal(readFileSync(game, 'utf8'), expected, 'only one check per game');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

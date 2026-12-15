@@ -201,8 +201,8 @@ function firstLoadGuard() {
 // entry's chunks; the check's window.stop() cuts those requests off at once, so at most their
 // first bytes arrive. Keeping them out of the HTML would take the page's whole boot behind the
 // check, for every visitor.) The portfolio's route copies are made from the
-// built index.html, so they carry it too; the Reliquary game is a file of public/ (no HTML
-// transform), so it gets the check once it's written. The lock page (/unlock/) gets its config
+// built index.html, so they carry it too; the standalone games are files of public/ (no HTML
+// transform), so they get the check once written. The lock page (/unlock/) gets its config
 // inline (unlockConfig: the words and the key, nothing else), in dev too. The lock is off, and
 // costs nothing, while it's off or has no key; a dev server is never locked. 404, the admin,
 // /assets and /models are never locked, and the invitation only if its switch is turned on.
@@ -254,15 +254,19 @@ export function gate(file = CONTENT_FILE) {
       },
     },
     async closeBundle() {
-      const reliquary = resolve(outDir, 'games', 'reliquary.html');
       const code = await checkFor('games');
-      if (!code || !existsSync(reliquary)) return;
-      const html = readFileSync(reliquary, 'utf8');
-      if (html.includes('<script data-gate>')) return;
-      writeFileSync(
-        reliquary,
-        html.replace(/<head>/i, (head) => `${head}<script data-gate>${code}</script>`),
-      );
+      if (!code) return;
+      for (const path of ['games/reliquary.html', 'bloodline/index.html']) {
+        const game = resolve(outDir, path);
+        if (!existsSync(game)) continue;
+        const html = readFileSync(game, 'utf8');
+        if (html.includes('<script data-gate>')) continue;
+        if (!/<head>/i.test(html)) throw new Error(`Missing <head> for the Games lock in ${path}`);
+        writeFileSync(
+          game,
+          html.replace(/<head>/i, (head) => `${head}<script data-gate>${code}</script>`),
+        );
+      }
     },
   };
 }

@@ -154,7 +154,7 @@ A form-based editor for everything in `src/content.json`, at `/admin`.
     save publishes it.
   - **Remember For (days):** how long a browser stays unlocked (1–365, 30 to start).
   - **Locked Pages:** Portfolio (every screen and project page), Bonfire Live, Bonfire
-    Painter, Campfire Game, Reliquary Game Page, and Invitation (open to start with).
+    Painter, Campfire Game, Games (Reliquary and Bloodline), and Invitation (open to start with).
   - **Lock Page:** its words: the eyebrow, title and flavor line, the password's label,
     the button, and what it says while it checks and when the password is wrong.
 - **Invitation** (under Toys): NEWT's toy at `/invitation/` (`content.json` `invitation`;
