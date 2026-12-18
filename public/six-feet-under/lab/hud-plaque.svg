@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 56" preserveAspectRatio="none">
+<defs>
+<linearGradient id="gold" x2="0" y2="1">
+ <stop stop-color="#fff6c2"/><stop offset=".18" stop-color="#f6d795"/>
+ <stop offset=".45" stop-color="#b5783c"/><stop offset=".49" stop-color="#ffe9ac"/>
+ <stop offset=".73" stop-color="#d89e58"/><stop offset="1" stop-color="#845126"/>
+</linearGradient>
+<linearGradient id="iron" x2="0" y2="1">
+ <stop stop-color="#242833"/><stop offset=".48" stop-color="#090b11"/><stop offset="1" stop-color="#0d1019"/>
+</linearGradient>
+</defs>
+<path d="M11 4H121Q121 11 129 11V45Q121 45 121 52H11Q11 45 3 45V11Q11 11 11 4Z" fill="url(#iron)" stroke="#070507" stroke-width="6"/>
+<path d="M11 4H121Q121 11 129 11V45Q121 45 121 52H11Q11 45 3 45V11Q11 11 11 4Z" fill="none" stroke="url(#gold)" stroke-width="2"/>
+<path d="M12 8H120M12 48H120M6 12V44M126 12V44" fill="none" stroke="#75532b"/>
+</svg>

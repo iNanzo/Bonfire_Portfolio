@@ -18,7 +18,7 @@
   const offset=(p,a,r)=>({x:p.x+r*Math.cos(a),y:p.y+r*Math.sin(a)})
   const fx=(name,x,y,opts={})=>window.fx(name,x,y,opts)
   const sound=name=>window.sound.play(name)
-  const text=(p,t,color=GHOST,crit=false)=>fx('text',p.x,p.y-(p.r||12)*1.85,{text:t,color,crit})
+  const text=(p,t,color=GHOST,crit=false)=>fx('text',p.x,p.y-(p.r||12)*1.85,{text:t,color,crit,hangman:p.type===4})
   const burst=(p,color,count)=>fx('burst',p.x,p.y-(p.r||12),{color,count})
   const ring=(p,r,color)=>fx('ring',p.x,p.y,{r,color})
   const shake=amount=>fx('shake',0,0,{amount})
@@ -105,6 +105,18 @@
       shake(3);sound('boom')
     }
     return e
+  }
+  // A reproducible opening tableau. The regular sandbox and survival schedules
+  // do not use it. Every attack after the opening is the ordinary enemy AI.
+  function startEncounter(g){
+    g.x=368;g.y=352
+    const boss=spawn(g,4,{x:636,y:231})
+    boss.spawn=0;boss.cd=.73
+    g.aim=g.heading=angle(g,boss)
+    for(const [x,y] of [[168,144],[735,395]]){
+      const guard=spawn(g,1,{x,y})
+      guard.spawn=0;guard.cd=x<g.x?2.1:3.4
+    }
   }
   function scheduleEnemies(g,dt){
     if(g.lab.sandbox && !g.lab.waves){
@@ -273,7 +285,7 @@
           hit.add(e);last=e
         }
         const end=last||offset(origin,dir,range)
-        fx('shot',origin.x+dx*9,origin.y-17,{origin,angle:dir,sun,x2:end.x,y2:end.y-(end.r||16),color:twin?COLD:WARM})
+        fx('shot',origin.x+dx*9,origin.y-17,{origin,angle:dir,sun,target:last,x2:end.x,y2:end.y-(end.r||16),color:twin?COLD:WARM})
         for(let j=0;last && j<Math.min(s.bounce,6);j++){
           const next=nearest(g,last,200,hit)
           if(!next)break
@@ -338,7 +350,7 @@
       *(1+(g.swapLeft>0?s.swap:0))*(last?1+s.last:1)
     g.swapLeft=0
     g.delays[slot]=w.delay/(1+s.rate)/Math.max(.05,g.lab.rate??1)
-    g.fireTime=w.melee?.18:.12
+    g.sidearm=false;g.fireTime=w.melee?.18:.12
     sound(w.melee?'melee':w.shots>1?'shotgun':'gun')
     if(w.melee||crit||w.shots>1)shake(crit?2:1)
     const impact=weaponAttack(g,w,target,boost,crit,false,g,g.sun>=1)
@@ -466,7 +478,8 @@
       if(e){
         g.rapid=.09;g.shotLeft--
         g.aim=angle(g,e)
-        fx('shot',g.x,g.y-19,{origin:g,angle:g.aim,x2:e.x,y2:e.y-e.r,color:'#fff3ad'})
+        g.sidearm=true
+        fx('shot',g.x,g.y-19,{origin:g,angle:g.aim,target:e,x2:e.x,y2:e.y-e.r,color:'#fff3ad'})
         damage(g,e,40*(1+s.dmg+s.gun),WARM,true)
         sound('gun');face(g,e.x-g.x);g.fireTime=.1
       }
@@ -494,11 +507,13 @@
     warn(g,e,'line',end,e.r+5,delay,()=>{
       const a=angle(e,end)
       e.charge=distance(e,end)/speed;e.dx=Math.cos(a)*speed;e.dy=Math.sin(a)*speed
+      if(e.type===4)e.fireTime=.32
       fx('dash',e.x,e.y-15,{x2:end.x,y2:end.y-15,color:RED})
     })
   }
   function circle(g,e,p,r,delay,dmg,color=RED,shards=false){
     warn(g,e,'circle',p,r,delay,colorTarget=>{
+      if(e.type===4&&p===e)e.fireTime=.32
       if(distance(g,colorTarget)<=r+4)hurt(g,dmg)
       ring(colorTarget,r,color);burst(colorTarget,color,9)
       if(shards)fan(g,colorTarget,angle(colorTarget,g),6,TAU/6,119,9,RED)
@@ -703,5 +718,5 @@
     if(g.lab.sandbox)g.events.length=0
     else for(const [type,detail] of g.events.splice(0))window.reward(type,detail)
   }
-  window.Combat={create,equip,spawn,step,clear,pact,resetBuild,names:enemies.map(e=>e[0])}
+  window.Combat={create,equip,spawn,startEncounter,step,clear,pact,resetBuild,names:enemies.map(e=>e[0])}
 })()

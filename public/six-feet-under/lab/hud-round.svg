@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 132">
+<defs>
+<linearGradient id="gold" x2="0" y2="1">
+ <stop stop-color="#fff6c2"/><stop offset=".18" stop-color="#f6d795"/>
+ <stop offset=".45" stop-color="#b5783c"/><stop offset=".49" stop-color="#ffe9ac"/>
+ <stop offset=".73" stop-color="#d89e58"/><stop offset="1" stop-color="#845126"/>
+</linearGradient>
+<linearGradient id="iron" x2="0" y2="1">
+ <stop stop-color="#242833"/><stop offset=".48" stop-color="#090b11"/><stop offset="1" stop-color="#0d1019"/>
+</linearGradient>
+<g id="gem">
+ <path d="M-8 0L0 -7 8 0 0 7Z" fill="url(#gold)" stroke="#170f09" stroke-width="1.5"/>
+ <path d="M-3 0L0 -3 3 0 0 3Z" fill="#3a1f0b"/>
+</g>
+</defs>
+<circle cx="62" cy="66" r="56" fill="url(#iron)" stroke="#050508" stroke-width="8"/>
+<circle cx="62" cy="66" r="56" stroke="url(#gold)" stroke-width="3" fill="none"/>
+<circle cx="62" cy="66" r="51" stroke="url(#gold)" stroke-width="1.6" fill="none"/>
+<path d="M27 110Q30 118 39 117Q54 115 54 122T45 120Q40 112 34 114M97 110Q94 118 85 117Q70 115 70 122T79 120Q84 112 90 114" stroke="url(#gold)" stroke-width="2.5" fill="#110c0b"/>
+<use href="#gem" x="6" y="66"/><use href="#gem" x="118" y="66"/>
+<use href="#gem" x="62" y="10"/><use href="#gem" transform="translate(62 121) scale(1.2 1.5)"/>
+</svg>
