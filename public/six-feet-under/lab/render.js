@@ -4,7 +4,7 @@
 'use strict'
 const TAU=Math.PI*2, P=1/Math.sqrt(3), O=270*(1-P), Y=y=>O+P*y
 const clamp=(n,l=0,h=1)=>Math.min(h,Math.max(l,n))
-const frost='#bffbff', gold='#ffc75b', ivory='#fff9de', ink='#060e19', danger='#ff5049'
+const frost='#bffbff', gold='#ffc75b', ivory='#fff9de', ink='#060e19', danger='#ff5049', lilac='#e6b3ff'
 const ready=Promise.all([Actors.ready,Scenery.ready])
 let frame={x:0,y:0,w:960,h:540}, unshaken=frame, bloom=true, clock=0, shake=0, hurt=0
 // Screen shake must never change the sampled attack direction.
@@ -89,7 +89,11 @@ function fx(kind,x,y,o={}){
         if(o.origin.hero!=null)particle(x,y,angle+Math.PI+.6,115,gold,.37,820,2.2)
       }
     }else y=Y(y)-13
-    o={...o,y2:Y(o.y2)-15}
+    const impact=o.target?.type===4?Y(o.target.y)-81:Y(o.y2)-15
+    o={...o,y2:impact,foot:o.origin?.y,land:o.target?.y}
+    if(o.target?.type===4){
+      for(let i=0;i<9;i++)particle(o.x2,impact,rnd()*TAU,60+rnd()*131,i%3?'#ff672a':ivory,.12+rnd()*.19,415)
+    }
   }
   const life={shot:o.sun?.24:.14,lightning:.19,ring:.39,slash:.23,text:o.crit?.78:.59,dash:.21}[kind]
   if(!life)return
@@ -112,8 +116,8 @@ function showEffect(c,e,motion){
     const light=col==='#ffda86'?'#ffad34':col
     if(bloom){c.globalAlpha=s*.19;line(c,x0,y0,u,v,light,e.sun?17:5)}
     c.globalAlpha=s;line(c,x0,y0,u,v,light,e.sun?7:2.6);line(c,x0,y0,u,v,ivory,e.sun?3:1.1)
-    flare(c,x,y,a,(e.sun?29:16)*s,light)
-    if(motion)flare(c,u,v,a+Math.PI,(e.sun?21:9)*s,light)
+    flare(c,x,y,a,(e.sun?29:19)*s,light)
+    if(motion)flare(c,u,v,a+Math.PI,(e.sun?21:e.target?.type===4?16:9)*s,light)
   }else if(k==='dash'){
     const a=Math.atan2(v-y,u-x),d=Math.hypot(v-y,u-x),red=col==='#ff6355'
     c.translate(x,y-10);c.rotate(a)
@@ -161,8 +165,8 @@ function showEffect(c,e,motion){
     }
   }else if(k==='text'){
     const size=(e.crit?18:13)+Math.round(amp*4*Math.max(0,1-t*4))
-    const tx=x+e.drift*(10+amp*14*t)+(e.tier===1?-19:e.tier===2?19:0)
-    const ty=Math.max(frame.y+frame.h*.19,y-32-amp*(1-s*s)*24-(e.tier===1?13:0))
+    const tx=clamp(x+(e.hangman?-82:0)+e.drift*(10+amp*14*t)+(e.tier===1?-19:e.tier===2?19:0),frame.x+18,frame.x+frame.w-18)
+    const ty=Math.max(frame.y+frame.h*.19,y-(e.hangman?68:32)-amp*(1-s*s)*24-(e.tier===1?13:0))
     c.textAlign='center';c.lineJoin='round';c.font='bold '+size+'px Georgia,serif'
     c.strokeStyle='#13121a';c.lineWidth=3;c.strokeText(e.text,tx,ty)
     c.fillStyle=col;c.fillText(e.text,tx,ty)
@@ -199,6 +203,15 @@ function telegraph(c,q,g){
     const dx=q.x2-q.x,dy=q.y2-q.y,len=Math.hypot(dx,dy)
     const charge=q.r>5, r=(charge?q.owner.r:q.r+1)+g.r
     c.rotate(Math.atan2(dy,dx))
+    if(q.owner.type===4){
+      // Pin the edge to the collision corridor throughout the axe wind-up.
+      c.beginPath();c.arc(len,0,r,-Math.PI/2,Math.PI/2);c.arc(0,0,r,Math.PI/2,Math.PI*1.5);c.closePath();contour()
+      c.globalAlpha=.12+.13*t
+      c.fillStyle='#ff2538';c.fillRect(0,-r,len*t,2*r)
+      c.globalAlpha=1;arrow(c,len-16,0,10,hot?ivory:'#ff484d',4)
+      c.restore()
+      return
+    }
     if(busy){
       // Keep every threatened lane, reduce decoration and overdraw in a swarm.
       c.lineCap='round'
@@ -229,23 +242,39 @@ function telegraph(c,q,g){
   }
   c.restore()
 }
+function height(g,p){
+  if(p.type===4)return 139
+  if(p===g||p===g.echo)return g.hero===0&&[0,7].includes(g.weapons[g.slot])?100:75
+  return p.type>=4?106:50
+}
 function mirrors(c,g,p,motion){
   const hero=p===g,echo=p===g.echo,boss=p.type>=4,friend=echo||p.life!=null
-  const x=p.x,y=Y(p.y),h=boss?106:hero||echo?75:50
+  const x=p.x,y=Y(p.y),h=height(g,p)
   c.save()
   if(g.lab.rain!==false&&!p.spawn&&(hero||boss||echo||g.enemies.length<18)){
     c.save();c.translate(0,y+1);c.transform(1,0,.12,-.51,.1*Math.sin(clock*6),0)
-    c.translate(0,-p.y);c.globalAlpha=hero?.28:echo?.27:.15
+    c.translate(0,-p.y);c.globalAlpha=hero?.2:echo?.21:.14
     Actors.draw(c,g,p,hero,friend,clock,motion);c.restore()
   }
-  oval(c,x,y,h*.35,h*.108,'rgba(3,9,16,.48)')
-  oval(c,x,y,h*.20,h*.065,'rgba(4,7,13,.55)')
+  if(p.type===4||hero&&h===100){
+    // Project this pose away from the moon, keeping the foot pivot planted.
+    c.save();c.translate(x,y);c.transform(.89,0,-.59,.3,0,0)
+    c.translate(-x,-p.y);c.globalAlpha=.55
+    Actors.draw(c,g,p,hero,friend,clock,motion,true);c.restore()
+    if(p.type===4){
+      oval(c,x+p.face*51,y+6,19,6,'rgba(2,5,14,.69)')
+      oval(c,x-p.face*51,y-5,17,6,'rgba(2,5,14,.69)')
+    }
+  }
+  oval(c,x,y,h*.42,h*.108,'rgba(3,9,16,.35)')
+  oval(c,x,y,h*.20,h*.065,'rgba(4,7,13,.43)')
   if(hero){
     c.translate(x,y);c.scale(1,P)
     const charged=g.patron===0&&g.sun>=1
-    const col=charged?gold:ivory
-    oval(c,0,0,25,25,ink,2.65)
-    oval(c,0,0,25,25,col,1.2)
+    const col=charged?gold:'#ffda86'
+    oval(c,0,0,30,30,ink,2.65)
+    c.setLineDash([24,3,4,3,10,3]);oval(c,0,0,30,30,col,1.7);c.setLineDash([])
+    oval(c,0,0,34,34,'#ffe2a273',.84)
     if(g.patron===0&&g.sun>0){
       c.beginPath();c.arc(0,0,30,-Math.PI/2,g.sun*TAU-Math.PI/2);stroke(c,ink,5);stroke(c,gold,3)
       if(charged)glow(c,0,0,56,gold,.52)
@@ -253,19 +282,19 @@ function mirrors(c,g,p,motion){
     c.rotate(g.aim||0);arrow(c,31,0,6,ink,5);arrow(c,31,0,6,col,2.7)
   }else if(friend){
     const r=echo?30:16
-    c.setLineDash([6,4]);oval(c,x,y,r,P*r,frost,echo?2:1.5);c.setLineDash([])
+    c.setLineDash([6,4]);oval(c,x,y,r,P*r,echo?lilac:frost,echo?2:1.5);c.setLineDash([])
     if(echo){
-      c.beginPath();c.ellipse(x,y,r-4,(r-4)*P,0,-Math.PI/2,clamp(p.life/2)*TAU-Math.PI/2);stroke(c,frost,1.5)
+      c.beginPath();c.ellipse(x,y,r-4,(r-4)*P,0,-Math.PI/2,clamp(p.life/2)*TAU-Math.PI/2);stroke(c,lilac,1.5)
     }
   }
   c.restore()
 }
 function actor(c,g,p,motion){
   const hero=p===g,echo=p===g.echo,friend=echo||p.life!=null,boss=p.type>=4
-  const x=p.x,y=Y(p.y),h=boss?106:hero||echo?75:50
+  const x=p.x,y=Y(p.y),h=height(g,p)
   const charged=hero&&g.patron===0&&g.sun>=1
   if(charged)glow(c,x,y-34,67,gold,.45)
-  if(echo)glow(c,x,y-27,55,'#7cd8ff',.48)
+  if(echo)glow(c,x,y-43,62,'#b25fff',.52)
   if(p.poison>0||p.burn>0){
     const color=p.burn>0?'#ff8416':'#cdfc73'
     glow(c,x,y-h*.26,h*.62,color,.53);c.fillStyle=color
@@ -274,15 +303,39 @@ function actor(c,g,p,motion){
   c.save()
   c.translate(0,y-p.y)
   c.imageSmoothingEnabled=false
-  if(echo)c.globalAlpha=clamp(p.life*5,.35,1)
-  Actors.draw(c,g,p,hero,friend,clock,motion);c.restore()
+  if(echo)c.globalAlpha=clamp(p.life*3,.28,.73)
+  const points=Actors.draw(c,g,p,hero,friend,clock,motion);c.restore()
+  if(points&&!p.spawn){
+    c.save();c.globalCompositeOperation='lighter'
+    if(points.flame){
+      const [u,v]=points.flame,[a,b]=points.neck
+      glow(c,x+u,y+v,16+2*Math.sin(clock*14),echo?lilac:'#ff621c',.76)
+      glow(c,x+a,y+b,10,echo?lilac:'#ff2806',.61)
+    }else{
+      const [u,v]=points.rope,[a,b]=points.blade
+      const power=p.lock>0||p.charge>0
+      glow(c,x+u,y+v,power?40:28,'#ff4808',.45+.08*Math.sin(clock*8))
+      glow(c,x+u,y+v+13,13,'#ff740b',.74)
+      if(power||p.fireTime>0){
+        glow(c,x+a,y+b,24,'#fc280b',.88)
+        if(motion){
+          for(let i=0;i<5;i++){
+            const f=(clock*2+i*.2)%1
+            c.globalAlpha=1-f
+            line(c,x+a-22*f*p.face,y+b-28*f*f,x+a-22*f*p.face-2,y+b-28*f*f+3,i%2?gold:'#ff4014',1.5)
+          }
+        }
+      }
+    }
+    c.restore()
+  }
   if(hero){
     if(g.iFrames>0||g.runLeft>0)star(c,x-18,y-28,6,frost)
     if(charged)star(c,x,y-h-7,7,gold)
   }else if(echo){
-    c.save();c.translate(x,y-84);c.rotate(Math.PI/4);c.fillStyle=ink;c.fillRect(-5,-5,10,10)
-    c.strokeStyle=frost;c.lineWidth=1.5;c.strokeRect(-5,-5,10,10)
-    c.fillStyle=frost;c.fillRect(-2,-2,4,4);c.restore()
+    c.save();c.translate(x,y-h-9);c.rotate(Math.PI/4);c.fillStyle=ink;c.fillRect(-5,-5,10,10)
+    c.strokeStyle=lilac;c.lineWidth=1.5;c.strokeRect(-5,-5,10,10)
+    c.fillStyle=lilac;c.fillRect(-2,-2,4,4);c.restore()
   }else if(!friend){
     // The boss has its own HUD. Keep health pips small and local for injured mobs.
     if(p.hp<p.maxhp&&!boss){
@@ -290,7 +343,7 @@ function actor(c,g,p,motion){
       c.fillStyle=p.burn>0?'#ffad35':p.poison>0?'#cdfe58':'#ff5c4d'
       c.fillRect(x-11,y-h-4,22*clamp(p.hp/p.maxhp),2)
     }
-    if((p.lock>0||p.charge>0)&&(boss||g.tells.length<=5)){
+    if(p.type!==4&&(p.lock>0||p.charge>0)&&(boss||g.tells.length<=5)){
       const a=Math.max(frame.y+frame.h*.165+8,y-h-12)
       glow(c,x,a,17,danger,.8)
       c.save();c.translate(x,a);c.rotate(Math.PI/4);c.fillStyle='#360e1d';c.fillRect(-6,-6,12,12)
@@ -321,6 +374,8 @@ function reticle(c,g){
   const w=Loot.weapons[g.weapons[g.slot]],dx=Math.cos(g.aim),dy=Math.sin(g.aim)*P
   const len=w.reach*(1+(w.melee?g.stats.reach:g.stats.range))
   const d=Math.min(len,136),x=g.x+dx*d,y=Y(g.y)+dy*d-22
+  // While firing, the luminous tracer already shows the path.
+  if(g.fireTime>0&&!w.melee)return
   c.save();c.setLineDash([4,5]);c.globalAlpha=.65
   line(c,g.x+dx*36,Y(g.y)+dy*36-22,g.x+dx*len,Y(g.y)+dy*len-22,ivory,1.4)
   c.setLineDash([]);c.globalAlpha=.98;oval(c,x,y,7,7,ink,3);oval(c,x,y,7,7,ivory,1.6)
@@ -402,13 +457,36 @@ function camera(c,g,motion){
   const aspect=c.canvas.width/c.canvas.height
   const h=Math.min(396/(g.lab.zoom||1),1344/aspect,612),w=h*aspect
   // Preserve aiming space and the entire hunter silhouette clear of touch controls.
-  const x=clamp(g.x-w*.5,Math.max(-192,Math.min(0,54-w*.21)),Math.min(1152,Math.max(960,906+w*.275))-w)
-  const y=clamp(Y(g.y)-h*.57,-44,584-h)
+  // Track travel gradually near the centre, then protect the thumb margins.
+  const follow=clamp((w-330)/370)
+  const cx=g.x+(480-g.x)*.83*follow
+  const x=clamp(clamp(cx-w*.5,g.x-w*.69,g.x-w*.26),-192,1152-w)
+  const y=clamp(clamp(267-h*.5,Y(g.y)-h*.67,Y(g.y)-h*.51),-44,584-h)
   const kick=motion?shake*(g.lab.shake??1):0
   unshaken={x,y,w,h}
   frame={x:x+(kick?(rnd()-.5)*kick:0),y:y+(kick?(rnd()-.5)*kick:0),w,h}
   const s=c.canvas.height/h
   c.setTransform(s,0,0,s,-s*frame.x,-s*frame.y)
+}
+const emitters=new Float32Array(16)
+function illuminate(c,g,motion){
+  emitters.fill(0)
+  if(g.hero===0)emitters.set([g.x,g.y,82,.23+.04*Math.sin(clock*12)])
+  const boss=g.enemies.find(p=>p.type===4)
+  if(boss)emitters.set([boss.x,boss.y,66,boss.lock>0||boss.charge>0?.94:.39],4)
+  if(motion&&bloom){
+    for(let i=effects.length-1;i>=0;i--){
+      const e=effects[i]
+      if(e.kind!=='shot'||e.foot==null)continue
+      const intensity=(1-e.age/e.life)**2
+      emitters.set([e.x,e.foot,43,intensity*1.36],8)
+      if(e.land!=null)emitters.set([e.x2,e.land,39,intensity*.96],12)
+      break
+    }
+  }
+  const wet=g.lab.rain!==false
+  const flash=wet&&bloom?Math.max(0,1-(clock+7.6)%11.8*3.7)**2:0
+  Scenery.draw(c,clock,motion,bloom,wet,flash,emitters)
 }
 function draw(c,g,dt,motion=true){
   if(!g)return
@@ -417,8 +495,8 @@ function draw(c,g,dt,motion=true){
   bloom=g.lab.bloom!==false
   c.save()
   camera(c,g,motion)
-  c.save();Scenery.draw(c,clock,motion,bloom);c.restore()
-  const cast=[...g.enemies,...g.allies].filter(p=>p.x>frame.x-92&&p.x<frame.x+frame.w+92&&Y(p.y)>frame.y-65&&Y(p.y)<frame.y+frame.h+118)
+  illuminate(c,g,motion)
+  const cast=[...g.enemies,...g.allies].filter(p=>p.x>frame.x-130&&p.x<frame.x+frame.w+130&&Y(p.y)>frame.y-80&&Y(p.y)<frame.y+frame.h+183)
   if(g.echo)cast.push(g.echo)
   cast.sort((a,b)=>a.y-b.y)
   cast.push(g)

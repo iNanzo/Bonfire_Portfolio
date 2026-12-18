@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 452 128">
+<defs>
+<linearGradient id="gold" x2="0" y2="1">
+ <stop stop-color="#fff6c2"/><stop offset=".18" stop-color="#f6d795"/>
+ <stop offset=".45" stop-color="#b5783c"/><stop offset=".49" stop-color="#ffe9ac"/>
+ <stop offset=".73" stop-color="#d89e58"/><stop offset="1" stop-color="#845126"/>
+</linearGradient>
+<linearGradient id="iron" x2="0" y2="1">
+ <stop stop-color="#242833"/><stop offset=".48" stop-color="#090b11"/><stop offset="1" stop-color="#0d1019"/>
+</linearGradient>
+<g id="stud">
+ <path d="M-7 0L0 -6 7 0 0 6Z" fill="url(#gold)" stroke="#342011"/>
+ <path d="M-3 0L0 -3 3 0 0 3Z" fill="#181419"/>
+</g>
+</defs>
+<g stroke="#090708" stroke-width="8" stroke-linejoin="round">
+ <path id="hp" d="M84 26H423L445 48 423 69H84Z" fill="url(#iron)"/>
+ <path id="xp" d="M79 76H180L186 82H399L407 90 399 98H186L180 104H79Z" fill="url(#iron)"/>
+</g>
+<g fill="url(#iron)" stroke="url(#gold)" stroke-width="2">
+ <path d="M84 26H423L445 48 423 69H84Z"/>
+ <path d="M79 76H180L186 82H399L407 90 399 98H186L180 104H79Z"/>
+ <path d="M186 82V98M144 30H420L439 48 420 65H144" stroke-width="1.2"/>
+ <path d="M96 19Q114 27 119 24T137 23Q144 30 161 25L153 32Q138 36 133 50Q140 64 154 66L144 72Q129 74 120 69L108 80Z" stroke-width="3"/>
+ <circle cx="127" cy="35" r="6"/>
+ <path d="M118 25Q125 37 119 45M141 29Q128 43 129 49M126 64L137 62"/>
+ <circle cx="60" cy="64" r="56" stroke="#050507" stroke-width="9"/>
+ <circle cx="60" cy="64" r="56" stroke-width="3"/>
+ <circle cx="60" cy="64" r="51"/>
+ <path d="M12 96Q0 114 22 113L19 108Q9 111 14 100Q25 115 52 117" fill="none" stroke-width="3"/>
+</g>
+<use href="#stud" x="60" y="120"/><use href="#stud" x="5" y="64"/>
+<use href="#stud" x="424" y="26"/><use href="#stud" x="424" y="69"/>
+<use href="#stud" x="444" y="48"/><use href="#stud" x="405" y="90"/>
+</svg>

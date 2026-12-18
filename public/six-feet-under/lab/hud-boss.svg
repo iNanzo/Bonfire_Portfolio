@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 112">
+<defs>
+<linearGradient id="gold" x2="0" y2="1">
+ <stop stop-color="#fff6c2"/><stop offset=".18" stop-color="#f6d795"/>
+ <stop offset=".45" stop-color="#b5783c"/><stop offset=".49" stop-color="#ffe9ac"/>
+ <stop offset=".73" stop-color="#d89e58"/><stop offset="1" stop-color="#845126"/>
+</linearGradient>
+<linearGradient id="iron" x2="0" y2="1">
+ <stop stop-color="#242833"/><stop offset=".48" stop-color="#090b11"/><stop offset="1" stop-color="#0d1019"/>
+</linearGradient>
+<g id="wing" stroke="url(#gold)" stroke-width="2" stroke-linejoin="round">
+ <path d="M75 74Q59 74 49 62L41 65Q29 55 20 65L5 71 17 75Q24 79 31 92Q39 87 40 97H53Q53 86 35 87L25 75Q38 65 55 73Z" fill="url(#gold)" stroke="#291d15"/>
+ <path d="M5 71Q13 67 19 70L29 79 24 80ZM21 68Q30 53 43 65T65 67M28 84Q34 94 44 96L41 89M40 65Q51 59 57 63T78 66" fill="none"/>
+ <path d="M120 49Q132 47 137 42Q147 38 146 32Q155 36 161 27H220L227 23 237 27H262M136 47L156 65M138 51L157 67" fill="none"/>
+ <path d="M125 48L137 43 144 49 136 54Z" fill="url(#gold)"/>
+ <path d="M185 39V62M177 47H193" stroke-width="3.4"/>
+ <path d="M155 49L161 44 168 49 161 54Z"/>
+ <path d="M264 96Q271 103 278 98T300 105L297 96" fill="none"/>
+</g>
+<g id="horn" stroke="#27140b" stroke-linejoin="round">
+ <path d="M297 13L280 12Q264 15 255 7Q246 0 242 10Q248 5 253 11Q264 23 284 20L297 23Z" fill="url(#gold)" stroke-width="2"/>
+ <path d="M244 8Q248 3 258 11Q264 16 290 14" stroke="#fff3cd" fill="none" stroke-width="2"/>
+ <path d="M270 13L271 23M279 13L279 21M288 12L286 21" stroke-width="2"/>
+</g>
+</defs>
+<g stroke-linejoin="round">
+ <path d="M143 46L161 27H451L469 46 447 72H165Z" fill="url(#iron)" stroke="#090708" stroke-width="7"/>
+ <path d="M143 46L161 27H451L469 46 447 72H165Z" fill="url(#iron)" stroke="url(#gold)" stroke-width="2"/>
+ <path d="M13 72L35 66H577L599 72 576 93H36Z" fill="#06070c" stroke="#08060a" stroke-width="9"/>
+ <path d="M13 72L35 66H577L599 72 576 93H36Z" fill="#06070c" stroke="url(#gold)" stroke-width="3"/>
+ <path d="M37 70H575M37 89H575" stroke="#734833"/>
+ <use href="#wing"/><use href="#wing" transform="translate(612) scale(-1 1)"/>
+ <path d="M299 97L306 87 313 97 306 109Z" fill="url(#gold)" stroke="#100d11" stroke-width="2"/>
+ <path d="M303 97L306 92 309 97 306 103Z" fill="#241918"/>
+ <use href="#horn"/><use href="#horn" transform="translate(612) scale(-1 1)"/>
+ <path d="M306 7L318 9 322 17 320 27 315 25 310 31 308 38 304 38 302 31 297 25 292 27 290 17 294 9Z" fill="#fce8bc" stroke="#201419" stroke-width="2"/>
+ <path d="M306 8L305 22 297 14 294 10ZM306 29L312 14 313 9 318 10 320 19 313 21 309 28 308 36 306 36Z" fill="#d2a97a"/>
+ <path d="M294 17L302 24 296 22ZM318 17L310 24 316 22ZM303 32L306 26 309 32 306 30 306 37Z" fill="#251613"/>
+</g>
+</svg>
