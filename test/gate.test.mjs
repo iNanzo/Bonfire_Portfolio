@@ -417,7 +417,11 @@ test('the build: both standalone games in public/ get the check first in the hea
     const { dir, file } = tempContent(g);
     try {
       const out = join(dir, 'dist');
-      const games = [join(out, 'games', 'reliquary.html'), join(out, 'bloodline', 'index.html')];
+      const games = [
+        join(out, 'games', 'reliquary.html'),
+        join(out, 'bloodline', 'index.html'),
+        join(out, 'six-feet-under', 'index.html'),
+      ];
       for (const game of games) {
         mkdirSync(dirname(game), { recursive: true });
         writeFileSync(game, page);

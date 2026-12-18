@@ -45,7 +45,8 @@ export const GATE_HELP = {
   'gate.pages.live': 'Bonfire Live, the music visualizer at /visualizer/.',
   'gate.pages.painter': 'The scene editor at /painter/.',
   'gate.pages.larp': 'The campfire game at /larp/, run at events.',
-  'gate.pages.games': 'Reliquary at /games/reliquary.html and Bloodline at /bloodline/.',
+  'gate.pages.games':
+    'Reliquary at /games/reliquary.html, Bloodline at /bloodline/ and Six Feet Under at /six-feet-under/.',
   'gate.pages.invitation': 'NEWT’s toy at /invitation/: open to start with.',
   'gate.lock': 'What a locked visitor sees, in the 404 page’s look.',
   'gate.lock.eyebrow': 'The small line in pixel type above the title.',
