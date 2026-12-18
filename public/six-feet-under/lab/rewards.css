@@ -1,0 +1,67 @@
+/* Use the rotated play area as our reference, including on narrow phones. */
+.reward{
+ position:absolute;inset:0;display:grid;place-items:center;container-type:size;
+ color:#edeadf;pointer-events:auto;background:radial-gradient(ellipse at 50% 35%,#162730df,#03080cf5 90%);
+}
+.reward .rw-body{
+ --rw-gold:#ffcf84; --rw-line:#73848d;
+ width:min(91cqw,1090px);height:min(92cqh,610px);
+ display:grid;grid-template-rows:auto 1fr auto;gap:clamp(7px,3cqh,22px);font:clamp(12px,min(1.9cqw,3.9cqh),19px)/1.3 Arial,sans-serif;
+}
+.reward .rw-head,.reward .rw-foot{display:flex;gap:1em;align-items:center;justify-content:flex-end;text-align:left}
+.reward .rw-head>div:first-child,.reward .rw-hint{flex:1;min-width:0}
+.reward .rw-title{font:400 1.75em/1.14 Rye,Georgia,serif;text-shadow:0 2px #080c10}
+.reward .rw-cap{font:700 .8em/1.35 Arial,sans-serif;text-transform:uppercase;letter-spacing:.13em;color:var(--rune,var(--rw-gold))}
+.reward .rw-gold{font:700 1.35em Georgia,serif;color:var(--rw-gold)}
+.reward .rw-grid{display:flex;gap:clamp(6px,1.65cqw,24px);min-height:0;justify-content:center}
+.reward button{
+ min-height:max(44px,var(--tap,44px));min-width:0;position:relative;border:1px solid var(--rw-line);border-radius:0;
+ box-shadow:inset 0 0 0 2px #060a0f,inset 0 0 0 3px #85939d33;display:inline-flex;align-items:center;justify-content:center;
+ padding:.68em 1.2em;gap:.4em;white-space:normal;text-transform:none;letter-spacing:normal;
+ color:#f4ead9;background:linear-gradient(#22313c,#101922);font:bold 1em/1.22 Arial,sans-serif;
+}
+.reward .rw-card{
+ display:flex;flex-direction:column;gap:clamp(4px,1.55cqh,18px);text-align:center;
+ padding:.8em;flex:1 1 0;max-width:37%;height:100%;font-weight:400;
+ background:radial-gradient(ellipse at 50% -20%,#48708750,transparent 70%),linear-gradient(160deg,#1b2934f5,#0c1119f5 80%);
+ clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);
+}
+.reward .rw-card[aria-pressed=true]{
+ background:radial-gradient(ellipse at 50% -20%,#935d3266,transparent 80%),linear-gradient(150deg,#302724,#161b23);
+ border-color:var(--rw-gold);box-shadow:inset 0 0 0 2px #0e0e0f,inset 0 0 0 3px #c29b5e,inset 0 0 26px #ffb12819;
+}
+.reward .rw-card[aria-pressed=true]::after{
+ content:'✓';position:absolute;right:7px;top:7px;
+ width:1.45em;height:1.45em;background:var(--rw-gold);color:#2c160e;font:bold 1em/1.45 Arial,sans-serif;
+}
+.reward .rw-card strong{font:bold 1.34em/1.04 Georgia,serif;color:#fff8e5}
+.reward .rw-desc{color:#e0e8eb;font-size:1em;line-height:1.3}
+.reward .rw-price{color:var(--rw-gold);font-size:.94em}
+.reward .rw-seal{display:flex;align-items:center;gap:1.05em;color:var(--rune)}
+.reward .rw-seal svg{width:clamp(22px,7.6cqh,55px);height:auto;filter:drop-shadow(0 0 7px #ffb55a5a)}
+.reward .rw-seal{position:relative;min-height:10cqh}
+.reward .rw-seal:before,.reward .rw-seal:after{box-shadow:0 -3px 0 #e5be6a2f,0 3px 0 #e5be6a2f}
+.reward .rw-seal svg{padding:2px}
+.reward .rw-seal::before,.reward .rw-seal::after{content:'';width:1.9em;height:1px;background:currentColor;opacity:.56}
+.reward .rw-hint{color:#d9e3e8;border-left:2px solid var(--rw-gold);padding-left:1em}
+.reward [data-reward=take]{font:bold 1.16em Georgia,serif;background:linear-gradient(165deg,#ffe4a9,#e6a955);color:#211710;box-shadow:inset 0 0 0 2px #ce9653,inset 0 0 0 3px #865626;border-color:#ffeac2;min-width:7em}
+.reward button:disabled{opacity:.6}
+.reward button:focus-visible{text-decoration:underline;outline:2px solid #f2ebe3;outline-offset:2px}
+@container (max-height: 355px) {
+ .reward .rw-body{height:93cqh;gap:6px}
+ .reward .rw-card{gap:4px;padding:.6em}
+ .reward .rw-card strong{font-size:1.23em}
+ .reward .rw-seal{display:none}
+ .reward .rw-card .rw-cap{max-width:80%;letter-spacing:.055em}
+ .reward .rw-title{font-size:1.5em}
+ .compact .reward .rw-body{font-size:clamp(13px,1.95cqw,15px)}
+ .compact .reward .rw-foot button,.compact .reward .rw-head button{min-height:58px}
+ .compact .reward .rw-card{font-size:.96em}
+ .reward .rw-head,.reward .rw-foot{gap:.6em}
+ .reward .rw-head button,.reward .rw-foot button{padding:.42em 1em}
+}
+
+@container (min-height: 356px) and (max-width: 670px) {
+ .compact .reward .rw-foot button,.compact .reward .rw-head button{min-height:51px}
+ .compact .reward .rw-seal{display:none}
+}

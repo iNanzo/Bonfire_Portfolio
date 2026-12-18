@@ -256,7 +256,12 @@ export function gate(file = CONTENT_FILE) {
     async closeBundle() {
       const code = await checkFor('games');
       if (!code) return;
-      for (const path of ['games/reliquary.html', 'bloodline/index.html', 'six-feet-under/index.html']) {
+      for (const path of [
+        'games/reliquary.html',
+        'bloodline/index.html',
+        'six-feet-under/index.html',
+        'six-feet-under/lab/index.html',
+      ]) {
         const game = resolve(outDir, path);
         if (!existsSync(game)) continue;
         const html = readFileSync(game, 'utf8');

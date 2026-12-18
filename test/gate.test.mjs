@@ -421,6 +421,7 @@ test('the build: both standalone games in public/ get the check first in the hea
         join(out, 'games', 'reliquary.html'),
         join(out, 'bloodline', 'index.html'),
         join(out, 'six-feet-under', 'index.html'),
+        join(out, 'six-feet-under', 'lab', 'index.html'),
       ];
       for (const game of games) {
         mkdirSync(dirname(game), { recursive: true });
