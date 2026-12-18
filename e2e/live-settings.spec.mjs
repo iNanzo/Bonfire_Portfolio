@@ -633,10 +633,20 @@ test('Stats Overlay: U shows the frames, the particles and the show in a corner,
   await expect(page.locator('[data-stage]')).toHaveClass(/is-ready/, { timeout: 30_000 });
   await expect(overlay).toContainText('Frames', { timeout: 10_000 });
   await expect(overlay).toContainText('Particles');
-  // U there switches the setting; switched off, the note says ?perf keeps it showing (it does).
+  // Starting the audio chooses a scene asynchronously and announces it in the same
+  // status line. Let that announcement finish before checking shortcut feedback.
   await page.click('[data-source="demo"]');
+  await expect(page.locator('body')).toHaveAttribute('data-mode', 'live');
+  await expect(page.locator('[data-state]')).toContainText('Scene:');
+  // U there switches the setting; switched off, the note says ?perf keeps it showing (it does).
   await page.keyboard.press('u');
+  await expect
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('bonfire-live') ?? '{}').stats))
+    .toBe(true);
   await page.keyboard.press('u');
+  await expect
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('bonfire-live') ?? '{}').stats))
+    .toBe(false);
   await expect(page.locator('[data-state]')).toContainText('?perf');
   await expect(overlay).toBeVisible();
   expect(errors).toEqual([]);
