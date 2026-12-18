@@ -15,7 +15,7 @@ const L=Loot,H=L.heroes,P=L.patrons,W=L.weapons,paths={
  sound:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14',
  mute:'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6',
  pause:'M8 5v14M16 5v14',close:'M5 5l14 14M19 5 5 19',
- swap:'M3 8h17l-5-5m6 13H4l5 5',
+ swap:'M2 6C17 6 8 18 22 18m-4-3 4 3-4 3M2 18C15 18 8 6 22 6m-4-3 4 3-4 3',
  dash:'M3 21l9-9-9-9m10 18 9-9-9-9',
  relic:'M12 2l7 4v10l-7 6-7-6V6zM12 6v10M9 10h6',
  star:'M12 2l2 7 8 3-8 3-2 7-2-7-8-3 8-3z',
@@ -37,7 +37,8 @@ Object.assign(paths,{
 const canvas=$('field'), defaults={sandbox:true,aim:'auto',speed:1,dash:1,rate:1,density:1,aggression:1,zoom:1,shake:1,hitstop:35,invincible:true,waves:true,rain:true,bloom:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,music:.72,sfx:.9,muted:false,fps:false}
 let opt={...defaults},cfg=opt,hero=0,pact=3,gear=[0,7],seed=1866,grants=[],pack=[],g=null,mode='loading',tab='Loadout',category='levels',W0,H0,vertical,scale
 let stick,aim,keys={},action={},pointerFire=false,wait=0,acc=0,frames=0,fps=0,sampleAt=0,previous=0,lastHUD=0,wasBoss=false,tipTimer,toastTimer,drag,slider,touchBtn,held,mouse=null
-const clock=t=>Math.floor(t/60)+':'+('0'+Math.floor(t%60)).slice(-2)
+let duel=false, priorSetup=null
+const clock=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+('0'+Math.floor(t%60)).slice(-2)
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b))
 const b=(a,s,tip='',cls='',name='')=>'<button data-a="'+a+'" '+(name?'aria-label="'+quote(name)+'" ':'')+(tip?'data-tip="'+quote(tip)+'" ':'')+'class="'+cls+'">'+s+'</button>'
 const sq=(a,k,label,tip)=>b(a,icon(k),tip||label,'sq',label)
@@ -104,12 +105,17 @@ function overlay(state,html){
 const aimPicker=()=>'<div class="options">'+Object.entries(aims).map(([k,v])=>b('aim:'+k,v[0],v[1],cfg.aim===k?'on':'')).join('')+'</div><p class="desc">'+aims[cfg.aim][1]+'</p>'
 const pactPicker=()=>'<div class="options pacts">'+pacts.map(i=>b('pact:'+i,'<span style="--tone:'+P[i].color+'">'+icon(i<0?'close':seals[i])+'</span>'+names[i],P[i].desc,pact===i?'on':'')).join('')+'</div><p class="desc">'+P[pact].desc+'</p>'
 function home(){
+ if(priorSetup){
+  ({hero,pact,gear,grants,pack,duel,aim:opt.aim,waves:opt.waves,sandbox:opt.sandbox}=priorSetup)
+  priorSetup=null
+ }
  menuTime=0;g=null;cfg=opt;wasBoss=false
  overlay('home','<section class="cover"><div class="brand"><div class="mast"><div class="eyebrow">Combat Lab</div><h1>Six Feet Under</h1></div><canvas id="portrait" width="470" height="340"></canvas><div class="roster">'+sq('prev','back','Previous hunter')+b('tab:Loadout','<small>Hired gun &nbsp; '+(hero+1)+' / 4</small>'+H[hero].name,H[hero].desc+' Tap to change weapons.','name')+sq('next','arrow','Next hunter')+'</div></div><div class="board stack">'+
  '<div class="row modes">'+b('mode:sandbox','Sandbox','Spawn enemies, change rules and try any build.',opt.sandbox?'on':'')+b('mode:survival','Survival','Earn upgrades. Survive four bosses with fixed combat rules.',!opt.sandbox?'on':'')+'</div>'+
  '<small>'+(opt.sandbox?'Free testing • Choose a pact':'Defeat the Rider • Choose a pact')+'</small>'+pactPicker()+
  '<div class="row">'+b('tab:Loadout',icon('tune')+' Loadout',W[gear[0]].name+' and '+W[gear[1]].name+'. Change weapons and aim.')+b('tab:Tune',icon('flask')+' Lab','Controls, settings and shareable presets.')+sq('tab:Guide','book','How to play')+'</div>'+
- b('start',(opt.sandbox?'Enter sandbox':'Start survival')+' '+icon('arrow'),'Move with your left thumb. Open Lab at any time.','primary')+'</div></section>')
+ '<div class="row launch">'+b('start',duel?'Play Saved Duel':opt.sandbox?'Enter sandbox':'Start survival','Move with your left thumb. Open Lab at any time.',opt.sandbox&&!duel?'':'primary')+
+ (opt.sandbox&&!duel?b('duel','Fight the Hangman','Play the Undertaker with Mirror, a revolver, a saber and assisted aim.','primary'):'')+'</div></div></section>')
 }
 const switchRow=arr=>'<div class="toggles">'+arr.map(k=>b('toggle:'+k,toggles[k][0]+'<i>'+(cfg[k]?'ON':'OFF')+'</i>',toggles[k][1],cfg[k]?'on':'')).join('')+'</div>'
 const fmt=k=>k==='hitstop'?cfg[k]+' ms':k==='dash'?(2.4*cfg[k]).toFixed(2)+'s':Math.round(cfg[k]*100)+'%'
@@ -164,6 +170,7 @@ function menu(k='Loadout',preserve=false){
 }
 function exportURL(){
  const data=[seed,hero,pact,gear,cfg,cfg.sandbox?grants:[],cfg.sandbox?pack:[]]
+ if(duel)data.push(true)
  const url=new URL(location.href)
  url.search='';url.hash='kit='+btoa(JSON.stringify(data))
  return url.href
@@ -171,7 +178,7 @@ function exportURL(){
 function importURL(){
  if(!location.hash.startsWith('#kit=')||location.hash.length>12000)return false
  try{
-  const [n,h,p,w,data,owned,enemies]=JSON.parse(atob(location.hash.slice(5)))
+  const [n,h,p,w,data,owned,enemies,encounter]=JSON.parse(atob(location.hash.slice(5)))
   const valid=(i,z)=>Number.isInteger(i)&&i>=0&&i<z
   if(!valid(n,4294967296)||!valid(h,4)||!pacts.includes(p)||!Array.isArray(w)||w.length!==2||w[0]===w[1]||!w.every(i=>valid(i,12))||!Array.isArray(owned)||!Array.isArray(enemies)||!data)return false
   const next={...defaults}
@@ -180,6 +187,7 @@ function importURL(){
    if(sliders[k]&&Number.isFinite(data[k]))next[k]=clamp(data[k],sliders[k][1],sliders[k][2])
   }
   if(typeof data.aim==='string'&&Object.hasOwn(aims,data.aim))next.aim=data.aim
+  priorSetup=null;duel=encounter===true&&next.sandbox&&h===0
   seed=n;hero=h;pact=p;gear=w;opt=next
   pack=enemies.filter(i=>valid(i,8)).slice(0,60)
   grants=owned.filter(i=>typeof i==='string'&&Object.hasOwn(items,i)).slice(0,200)
@@ -189,6 +197,13 @@ function importURL(){
 function share(){
  return '<h3>Recreate this setup</h3><p>Seed '+seed+' · '+H[hero].name+' · '+P[pact].name+' · '+aims[cfg.aim][0]+'</p><p class="hint">The link stores your settings and starting weapons.'+(cfg.sandbox?' It also brings your upgrades and manual spawns to the start of the fight.':'')+' Movement and combat progress stay here.</p><div class="row">'+b('copy','Copy setup link','Send this link to replay the setup.','primary')+(navigator.share?b('send','Share…','Open the share sheet.'):'')+(!g?b('seed','Change seed','Choose another reproducible wave sequence.'):'')+'</div><textarea readonly rows="3" id="link" aria-label="Setup link">'+quote(exportURL())+'</textarea>'
 }
+// Keep the chosen hunter, sandbox setup and manual spawns intact when trying this duel.
+function fightHangman(){
+ priorSetup={hero,pact,gear,grants,pack,duel,aim:opt.aim,waves:opt.waves,sandbox:opt.sandbox}
+ hero=0;pact=3;gear=[H[0].weapon,H[0].backup];grants=[];pack=[];duel=true
+ Object.assign(opt,{sandbox:true,waves:false,aim:'assist'})
+ start()
+}
 function start(){
  cfg=opt.sandbox?opt:{...opt,waves:true,invincible:false,speed:1,rate:1,dash:1,aggression:1,density:1}
  g=Combat.create(hero,pact,gear,seed,cfg)
@@ -196,30 +211,67 @@ function start(){
  if(cfg.sandbox){
   for(const id of grants){const o=items[id];if(o&&(o.kind==='levels'||!g.owned.includes(o))&&(!o.stats?.maxhp||g.maxhp+o.stats.maxhp>=10))L.apply(g,o)}
   grants=g.owned.map(o=>o.id)
-  for(const i of pack)Combat.spawn(g,i)
+  if(duel)Combat.startEncounter(g)
+  for(const i of pack){
+   if(g.enemies.length>=60)break
+   Combat.spawn(g,i)
+  }
  }
  wait=0;acc=0;wasBoss=false;resume()
- banner((cfg.sandbox?'Sandbox':'Survival')+' · '+aims[cfg.aim][1])
+ if(!duel)banner((cfg.sandbox?'Sandbox':'Survival')+' · '+aims[cfg.aim][1])
 }
+const actions=['swap','skill','dash']
 function resume(){
  if(!g)return
- overlay('live','<div class="hud"><button class="life" data-a="tab:Loadout" aria-label="Pact and weapons" data-tip="'+quote(P[pact].desc)+'">'+icon(seals[pact]||'cross')+'<span class="meter"><i id="hp"></i><b id="hpText"></b></span><span class="meter xp"><i id="xp"></i></span></button><div class="readout" id="info"></div><div class="boss" id="boss"></div><div class="tools"><div class="time" id="time"></div>'+b('tab:'+(cfg.sandbox?'Arena':'Build'),icon('flask')+' Lab','Pause and adjust the lab. Esc on keyboard.','','Lab')+'</div><div class="pad" id="move"><i></i><small>Move</small></div>'+(cfg.aim==='auto'?'':'<div class="pad" id="aim"><i></i><small>'+(cfg.aim==='manual'?'Fire':'Aim + fire')+'</small></div>')+'<button class="ammo" data-a="reload"><b id="weapon"></b><span id="ammo"></span></button><div class="buttons">'+['swap','skill','dash'].map((a,i)=>'<button id="'+a+'" aria-label="'+a+'" data-a="'+a+'" data-tip="'+quote(['Draw your other weapon. Q',H[hero].skill+' · '+H[hero].active+' E','Dodge through danger. Space'][i])+'">'+icon(['swap','star','dash'][i])+'<span></span></button>').join('')+'</div></div>')
+ const tips=['Draw your other weapon. Q',H[hero].skill+' · '+H[hero].active+' E','Dodge through danger. Space']
+ const portrait=hero===0?'<img alt="" src="art/elias-portrait.png">':'<canvas width="220" height="220"></canvas>'
+ overlay('live',`<div class="hud">
+  <button class="life" data-a="tab:Loadout" aria-label="Pact and weapons" data-tip="${quote(P[pact].desc)}">
+   <span class="bust">${portrait}</span>
+   <span class="meter"><i id="hp"></i><b id="hpText"></b></span>
+   <span id="level"></span><span class="meter xp"><i id="xp"></i></span>
+  </button>
+  <div class="readout" id="info"></div>
+  <div class="boss" id="boss">
+   <span id="bossName"></span><span class="meter"><i id="bossHp"></i></span>
+   <span id="mode"></span>
+  </div>
+  <div class="tools"><div id="time"></div>${b('tab:'+(cfg.sandbox?'Arena':'Build'),icon('flask')+' Lab','Pause and adjust the lab. Esc on keyboard.','','Lab')}<span id="count"></span></div>
+  <div class="pad" id="move"><i></i></div>
+  ${cfg.aim==='auto'?'':'<div class="pad" id="aim"><i></i><small>'+(cfg.aim==='manual'?'Fire':'Aim + Fire')+'</small></div>'}
+  <button class="ammo" data-a="reload"><b id="weapon"></b><span id="ammo"></span><span id="magazine" aria-hidden="true"></span></button>
+  <div class="buttons">${actions.map((a,i)=>'<button id="'+a+'" aria-label="'+a+'" data-a="'+a+'" data-tip="'+quote(tips[i])+'">'+icon(['swap','star','dash'][i])+'<span></span></button>').join('')}</div>
+ </div>`)
+ if(hero!==0)Actors.portrait(view.querySelector('.bust canvas'),hero,0)
  previous=performance.now();sampleAt=previous;frames=0;update()
 }
 function update(){
  const s=g.slot,w=W[g.weapons[s]],boss=g.enemies.find(e=>e.type>=4)
  if(wasBoss!==!!boss){wasBoss=!!boss;audio();if(boss)sound.play('boss')}
- $('boss').innerHTML=boss?boss.name+'<span class="meter"><i style="width:'+clamp(boss.hp/boss.maxhp*100,0,100)+'%"></i></span>':cfg.sandbox?'Sandbox'+(cfg.invincible?' · Invincible':''):'Survival · Wave '+(g.bossIndex+1)
+ $('boss').classList.toggle('dueling',!!boss)
+ $('bossName').textContent=boss?.name||''
+ $('bossName').classList.toggle('long',(boss?.name.length||0)>13)
+ $('bossHp').style.width=boss?clamp(boss.hp/boss.maxhp*100,0,100)+'%':'0%'
+ $('mode').textContent=cfg.sandbox?'Sandbox'+(cfg.invincible?' · Invincible':''):'Survival · Wave '+(g.bossIndex+1)
  $('hpText').textContent=Math.ceil(g.hp)+' / '+g.maxhp
  $('hp').style.width=clamp(100*g.hp/g.maxhp,0,100)+'%'
+ $('level').textContent='Lv '+g.level
  $('xp').style.width=clamp(100*g.xp/g.need,0,100)+'%'
- $('info').textContent=(cfg.sandbox?g.kills+' slain':'Lv '+g.level)+' · '+(pact===0?(g.sun>=1?'Sun ready':'Sun '+Math.floor(g.sun*100)+'%'):pact===1?'Remains '+g.remains.length:pact===3?(g.echo?'Double active':'Mirror'):'No pact')+(cfg.fps?' · '+fps+' fps':'')
- $('time').innerHTML=clock(g.time)+'<b>'+(cfg.sandbox?g.enemies.length+' foes':'$'+g.gold)+'</b>'
- $('weapon').textContent=w.name
- $('ammo').textContent=w.melee?'Melee · '+Math.round(w.reach*(1+g.stats.reach))+' reach':g.reload[s]>0?'Loading '+g.reload[s].toFixed(1)+'s':g.ammo[s]+' / '+w.mag+'   '+('▮'.repeat(Math.min(g.ammo[s],8)))
- $('ammo').parentNode.dataset.tip=w.desc+(w.melee?'':' Tap to reload.')
- $('swap').dataset.tip='Draw '+W[g.weapons[1-s]].name+'. Q'
- for(const a of ['swap','skill','dash']){
+ $('info').textContent=g.kills+' slain · '+(pact===0?(g.sun>=1?'Sun ready':'Sun '+Math.floor(g.sun*100)+'%'):pact===1?'Remains '+g.remains.length:pact===3?(g.echo?'Double active':'Mirror'):'No pact')+(cfg.fps?' · '+fps+' fps':'')
+ $('time').textContent=clock(g.time)
+ $('count').textContent=cfg.sandbox?g.enemies.length+(g.enemies.length===1?' foe':' foes'):'$'+g.gold
+ const rounds=$('magazine')
+ if($('weapon').textContent!==w.name){
+  $('weapon').textContent=w.name
+  rounds.innerHTML='<i></i>'.repeat(w.mag)
+  rounds.classList.toggle('wide',w.mag>6)
+  $('ammo').parentNode.dataset.tip=w.desc+(w.melee?'':' Tap to reload.')
+  $('swap').dataset.tip='Draw '+W[g.weapons[1-s]].name+'. Q'
+ }
+ for(let i=0;i<w.mag;i++)rounds.children[i].classList.toggle('spent',i>=g.ammo[s])
+ rounds.hidden=w.melee||g.reload[s]>0
+ $('ammo').textContent=w.melee?'Reach '+Math.round(w.reach*(1+g.stats.reach)):g.reload[s]>0?'Loading '+g.reload[s].toFixed(1)+'s':g.ammo[s]+' / '+w.mag
+ for(const a of actions){
   const n=g[a+'Cd'];$(a).classList.toggle('cool',n>0)
   $(a).querySelector('span').textContent=n>0?n.toFixed(1)+'s':a.toUpperCase()
  }
@@ -236,9 +288,10 @@ function select(code){
  sound.play('click')
  let message=''
  switch(a){
-  case 'mode':opt.sandbox=k==='sandbox';return home()
+  case 'duel':return fightHangman()
+  case 'mode':duel=false;opt.sandbox=k==='sandbox';return home()
   case 'next':case 'prev':
-   hero=(hero+(a==='next'?1:3))%4;gear=[H[hero].weapon,H[hero].backup];grants=[];return home()
+   duel=false;hero=(hero+(a==='next'?1:3))%4;gear=[H[hero].weapon,H[hero].backup];grants=[];return home()
   case 'start':case 'replay':return start()
   case 'home':return home()
   case 'exit':return overlay('exit','<div class="result"><h2>Leave the fight?</h2><p>Run progress will end. Your setup stays.</p><div class="row">'+b('home','Leave fight')+b('back','Resume','','primary')+'</div></div>')
@@ -259,7 +312,7 @@ function select(code){
    L.apply(g,o);grants.push(k);message=o.name+' equipped';break
   }
   case 'buildReset':grants=[];Combat.resetBuild(g);message='Build reset';break
-  case 'clear':pack=[];Combat.clear(g);Render.clear();message='Field cleared';break
+  case 'clear':duel=false;pack=[];Combat.clear(g);Render.clear();message='Field cleared';break
   case 'heal':g.hp=g.maxhp;g.dashCd=g.skillCd=0;message='Health and abilities restored';break
   case 'spawn':{
    if(g.enemies.length>=60)return banner('Clear the arena first.')

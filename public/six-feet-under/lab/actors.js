@@ -1,5 +1,5 @@
-// Silver Glass • paired, unlit Blender/Aseprite frames. Orthographic 35.264°.
-// Shade each view once on load. Keep Canvas2D sprites for cheap layer sorting.
+// Draw complete posed cutouts for the duel. Other loadouts retain their
+// independently aimed weapons and paired normal maps. Orthographic 35.264°.
 window.Actors=(()=>{
  'use strict'
  const CELL=112, D=CELL*16, P=1/Math.sqrt(3), UP=Math.sqrt(2/3), SCALE=10.5, BASE=4*UP/SCALE+.5
@@ -85,6 +85,12 @@ window.Actors=(()=>{
   }
   c.putImageData(frame,0,0)
  }
+ const duel=Promise.all(['elias','hangman'].map(async name=>{
+  const image=await read('art/'+name+'.png')
+  await image.decode()
+  return image
+ }))
+ let elias,hangman
  const ready=(async()=>{
   let gpuProgram
   try{gpuProgram=gpu()}catch{}
@@ -98,6 +104,7 @@ window.Actors=(()=>{
    }
    state.lighting=gpuProgram?'WebGL':'Canvas'
   }finally{gpuProgram?.close()}
+  ;[elias,hangman]=await duel
  })()
  const heights=[100,104,104,102,76,74,72,84,146,129,134,139]
  const dir=(angle,count)=>Math.round(angle*count/(pi*2))&(count-1)
@@ -113,11 +120,51 @@ window.Actors=(()=>{
    c.drawImage(scratch.canvas,0,0,CELL,CELL,x,y,w,w)
   }else c.drawImage(data,sx,sy,CELL,CELL,x,y,w,w)
  }
+ const haunted=canvas(400,400).getContext('2d')
+ const heroScale=.69, bossScale=.615
+ function undertaker(p,weapon,t,motion){
+  const a=p.aim??0, heading=p.heading??a
+  const aiming=p.aiming||p.fireTime||!p.moving||p.lockTarget
+  const facing=aiming?a:heading
+  const step=Math.floor(t*12)%6
+  const stride=Math.cos(facing-heading)<0?5-step:step
+  let pose=0
+  if(weapon===7){
+   pose=motion&&p.moving?11+stride:10
+   if(p.fireTime>0)pose=motion?Math.min(19,17+Math.floor((.18-p.fireTime)*16.6)):18
+  }else if(motion){
+   pose=p.moving?2+stride:Math.floor(t*2.7)%2
+   if(p.fireTime>0)pose=p.fireTime>.064?8:9
+  }
+  return dir(facing,8)*20+pose
+ }
+ function executioner(p,t,motion){
+  if(!motion)return p.lock>0?Hangman.wind[3]:p.fireTime>0?Hangman.strike[2]:0
+  if(p.fireTime>0)return Hangman.strike[Math.min(3,Math.floor((.32-p.fireTime)*12.5))]
+  if(p.lock>0)return Hangman.wind[Math.max(0,3-Math.floor(p.lock*4.6))]
+  const clip=p.moving?Hangman.walk:Hangman.idle
+  return clip[Math.floor((t+p.phase)*(p.charge>0?17:p.moving?9:4))%clip.length]
+ }
+ function painted(c,image,i,cols,cell,x,y,size,shade){
+  const u=i%cols*cell,v=Math.floor(i/cols)*cell
+  if(shade){
+   haunted.clearRect(0,0,cell,cell)
+   haunted.drawImage(image,u,v,cell,cell,0,0,cell,cell)
+   haunted.globalCompositeOperation='source-atop'
+   haunted.fillStyle=shade;haunted.fillRect(0,0,cell,cell)
+   haunted.globalCompositeOperation='source-over'
+   c.drawImage(haunted.canvas,0,0,cell,cell,x,y,size,size)
+  }else c.drawImage(image,u,v,cell,cell,x,y,size,size)
+ }
  function muzzle(p,a){
+  if(p.hero===0&&(p.sidearm||!p.weapons?.[p.slot])){
+   const [x,y]=Elias.frames[dir(a,8)*20+8].muzzle
+   return {x:p.x+(x-Elias.x)*heroScale,y:p.y+(y-Elias.y)*heroScale}
+  }
   const b=dir(a,16)*pi/8,w=heights[p.hero||0],l=([3.92,4,4.31,3.47,4.11,2.42][p.weapons?.[p.slot]]||3.92)*w/SCALE
   return {x:p.x+l*Math.cos(b),y:p.y-5.87*UP*w/SCALE+l*Math.sin(b)*P}
  }
- function draw(c,g,p,hero,friend,t,motion=true){
+ function draw(c,g,p,hero,friend,t,motion=true,shadow=false){
   if(atlas.length<4)return
   const echo=p===g.echo, gunner=hero||echo,k=gunner?g.hero:(friend?5:4+p.type)
   const hdg=(p.moving?p.heading:p.aim)??p.heading??(p.face<0?pi:0),a=p.aim??hdg
@@ -132,7 +179,26 @@ window.Actors=(()=>{
   if(p.spawn>0){const f=Math.min(1,p.spawn/(k>=8?.65:.33));c.globalAlpha*=1-f*.78;if(motion)c.scale(1,1-f*.81)}
   if(motion&&p.dashing>0)c.transform(1,0,-p.dashX*.18,.86,0,0)
   if(motion&&k===6)c.translate(0,Math.cos(clock*4)*3)
-  const wp=g.weapons?.[g.slot]||0,melee=wp>=6
+  const wp=p.sidearm&&p.fireTime>0?0:g.weapons?.[g.slot]||0,melee=wp>=6
+  if(k===0&&(wp===0||wp===7)){
+   const i=undertaker(p,wp,t,motion),s=heroScale
+   const {flame,head}=Elias.frames[i]
+   painted(c,elias,i,Elias.cols,Elias.cell,-Elias.x*s,-Elias.y*s,Elias.cell*s,
+     shadow?'#01040b':echo?'rgba(208,146,255,.63)':shade)
+   c.restore()
+   return {flame:[(flame[0]-Elias.x)*s,(flame[1]-Elias.y)*s],
+    neck:[(head[0]-Elias.x)*s,(head[1]-Elias.y+15)*s]}
+  }
+  if(k===8){
+   const i=executioner(p,t,motion),s=bossScale,sign=p.face>0?-1:1
+   const [cx,cy]=Hangman.pivot
+   c.scale(sign,1)
+   painted(c,hangman,i,Hangman.columns,Hangman.cell,-cx*s,-cy*s,Hangman.cell*s,
+    shadow?'#01040b':p.hit>0?'rgba(255,196,127,'+p.hit*4.7+')':null)
+   c.restore()
+   const anchor=([u,v])=>[(u-cx)*s*sign,(v-cy)*s]
+   return {rope:anchor(Hangman.glow[i]),blade:anchor(Hangman.blade[i])}
+  }
   const attack=motion&&p.fireTime>0?Math.min(1,p.fireTime/(melee?.18:.12)):0
   const aim=a+(melee&&attack?((1-attack)*2.8-1.4):0)
   const arm=()=>{
@@ -147,6 +213,17 @@ window.Actors=(()=>{
  }
  function portrait(el,hero,t=0){
   if(!atlas[4]||!el)return
+  if(hero===0){
+   const ctx=el.getContext('2d'),s=el.height/175
+   ctx.clearRect(0,0,el.width,el.height)
+   ctx.save()
+   ctx.translate(el.width*.5,el.height*.86)
+   ctx.imageSmoothingEnabled=false
+   const i=20+Math.floor(t*2.7)%2
+   painted(ctx,elias,i,Elias.cols,Elias.cell,-Elias.x*s,-Elias.y*s,Elias.cell*s)
+   ctx.restore()
+   return
+  }
   const c=el.getContext('2d'),f=Math.floor(t/.155)%4
   const size=Math.min(el.width,el.height*(hero===2?1.07:1.13))
   c.clearRect(0,0,el.width,el.height)
@@ -159,16 +236,6 @@ window.Actors=(()=>{
   shadow.addColorStop(0,'rgba(0,0,0,.72)');shadow.addColorStop(1,'rgba(0,0,0,0)')
   c.save();c.translate(0,157);c.scale(1,.17);c.fillStyle=shadow;c.fillRect(-182,-182,364,364);c.restore()
   c.drawImage(atlas[4],448*f,448*hero,448,448,-224,-224,448,448)
-  if(hero===0){
-   for(const [x,y] of [[-8,-160],[8,-175],[24,-168]]){
-    const r=22+Math.sin(t*9+x)*2
-    const light=c.createRadialGradient(x,y,0,x,y,r)
-    light.addColorStop(0,'rgba(255,251,208,.95)')
-    light.addColorStop(.25,'rgba(255,177,42,.43)')
-    light.addColorStop(1,'rgba(245,63,16,0)')
-    c.fillStyle=light;c.fillRect(x-r,y-r,r*2,r*2)
-   }
-  }
   c.restore()
  }
  return {ready,draw,muzzle,portrait,state}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 46" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="brass">
+  <stop stop-color="#63361c"/><stop offset=".17" stop-color="#ec9348"/>
+  <stop offset=".32" stop-color="#ffdf88"/><stop offset=".4" stop-color="#fff8e6"/>
+  <stop offset=".52" stop-color="#fac677"/><stop offset=".82" stop-color="#8c4d1e"/>
+  <stop offset="1" stop-color="#fac677"/>
+ </linearGradient>
+</defs>
+<path fill="url(#brass)" stroke="#663213" d="M2 39V14Q3 6 11 1 19 6 20 14V39L19 40 21 41 21 45H1V41L3 40Z"/>
+<path fill="none" stroke="#6a351a" stroke-width="1.5" d="M2 14H20M2 39H20"/>
+<path fill="none" stroke="#fbe8a4" d="M3 15H18M3 41H18M3 12Q6 4 11 2"/>
+</svg>
