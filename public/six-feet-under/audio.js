@@ -252,6 +252,7 @@
   function play(name) {
     if(!ready||muted||document.hidden)return;
     const t=ac.currentTime;
+    if(name==='knell'){voice(bell(),.41,t,fx,.69);return}
     const e=effects[name], phrase=cues[name];
     if(!e&&!phrase||t-last[name]<(e?e[0]:.38))return;
     last[name]=t;

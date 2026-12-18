@@ -52,7 +52,7 @@
       slot:0,ammo:[],reload:[],delays:[],dashCd:0,dashing:0,skillCd:0,iFrames:0,
       kills:0,gold:0,xp:0,need:5,level:1,time:0,enemies:[],bullets:[],drops:[],allies:[],tells:[],
       shotCount:0,swingCount:0,phantomCd:0,swapCd:0,swapLeft:0,runLeft:0,shotLeft:0,rapid:0,
-      spawnCd:.35,spawnIndex:0,cash:0,bossIndex:0,finish:null,events:[],killSound:0,pickSound:0}
+      knell:16,spawnCd:.35,spawnIndex:0,cash:0,bossIndex:0,finish:null,events:[],killSound:0,pickSound:0}
     gear.forEach((id,i)=>equip(g,i,id))
     window.Loot.bind(g)
     return g
@@ -82,6 +82,13 @@
   function scheduleEnemies(g,dt){
     if(g.bossIndex<schedule.length && g.time>=schedule[g.bossIndex][0] && !g.enemies.some(e=>e.hp>0 && e.type>=4)){
       spawn(g,schedule[g.bossIndex++][1])
+    }
+    // Death's coffin tolls beneath the player. The warning locks to the ground.
+    if(g.time>=g.knell){
+      if(g.knell===16)fx('arrival',g.x,g.y,{text:'Death knell · Leave the red circle!'})
+      g.knell+=8
+      circle(g,{hp:1},g,66,1.25,21,'#ff667c')
+      sound('knell')
     }
     g.spawnCd-=dt
     if(g.spawnCd>0)return

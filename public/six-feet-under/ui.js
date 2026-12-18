@@ -108,7 +108,7 @@ for(const k of ['pointerup','pointercancel','lostpointercapture'])stage.addEvent
 window.addEventListener('resize',resize);resize()
 function set(modeName,html){
  hideTip();stopStick();reading=null;actionFinger=null;action={};mode=modeName;view.innerHTML=html
- if(mode!=='live'){$('toast').style.opacity=0;keys={}}
+ if(mode!=='live'){$('toast').style.opacity=0;$('toast').textContent='';keys={}}
  stage.classList.toggle('reduced',!motion);stage.classList.toggle('touch',touch)
 }
 window.banner=text=>{
@@ -147,10 +147,11 @@ const help=[
  ['swap','Swap · Q','Change weapon instantly. Guns reload when empty, even while stowed. Tap your ammo or press R to reload early.'],
  ['dash','Dash · Space','Move quickly in your current direction. You are safe from hits for 0.3 seconds. When still, dash the way you face.'],
  ['bolt','Warlock skill · E','Use the power of your hired gun. Each has a 12-second base recharge.'],
+ ['target','Death knell','When the bell tolls, leave the red circle. It strikes for 21 damage after 1.25 seconds. The bell rings every 8 seconds starting at 0:16.'],
  ['star','XP & gold','Pick up glowing drops for experience (XP). Level up to choose an upgrade. Gold comes from kills. Spend it on rerolls and at the wagon.'],
  ['book','Inspect · Pause or Esc','Pause to see your build. Hover or hold buttons for a tip. Reward cards wait for you to confirm.'],
  ['relic','Three minutes to the Rider','Kill both minibosses, Saint Winchester and the Empty Rider. Stay clear of marked ground. Death ends the run.'],
- ['crown','The wager','Death’s coffin lies beneath Last Rest. The patrons cannot cross its iron fence. You carry a patron’s seal inside to claim the empty throne.'],
+ ['crown','The wager','Death’s coffin lies beneath Last Rest. Its bell calls the dead. The patrons cannot cross its iron fence. You carry a patron’s seal inside to claim the empty throne.'],
  ['mirror','Borrow a blessing','Choose a blessing from a second patron to unlock a dual blessing. Only your sworn patron and chosen gun unlock their exclusive relics.'],
  ['sun','Evolve a weapon','After two upgrades, including one level, blessing or mod, your equipped weapons unlock evolutions. Their effects last even if you replace the weapon.'],
  ['dice','Visitors','The gunsmith arrives at 0:20. A broker offers curses at 0:48. The wagon sells arms and relics at 1:04 and 2:26.'],
