@@ -6,6 +6,16 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and ver
 
 ## [Unreleased]
 
+### Six Feet Under combat lab
+
+- **Fight the Hangman** starts a repeatable sandbox encounter with the Undertaker,
+  his Mirror double and two Deadeyes. The touch HUD shows the boss, ammo and cooldowns.
+- The lab has a 3D cemetery with candlelit stone, rain and moving combat lights.
+  [The art workflow](docs/last-rest.md) rebuilds the Undertaker and Hangman sprites
+  through Blender and Aseprite.
+
+### Portfolio updates
+
 Round 18: NEWT's intro with italic, styled names and replies, a plain chat screen that
 dithers only as you go on, and a box of four rows at most that scrolls a longer line; dust and
 screen shake when he lands; a link button on his toy, set in the admin; and no more Pixel
