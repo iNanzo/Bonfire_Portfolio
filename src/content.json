@@ -1109,7 +1109,7 @@
     "cta": "Return to the fire"
   },
   "gate": {
-    "on": true,
+    "on": false,
     "pages": {
       "portfolio": true,
       "live": true,
