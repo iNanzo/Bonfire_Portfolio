@@ -1111,11 +1111,11 @@
   "gate": {
     "on": false,
     "pages": {
-      "portfolio": true,
-      "live": true,
-      "painter": true,
-      "larp": true,
-      "games": true,
+      "portfolio": false,
+      "live": false,
+      "painter": false,
+      "larp": false,
+      "games": false,
       "invitation": false
     },
     "remember": 30,
