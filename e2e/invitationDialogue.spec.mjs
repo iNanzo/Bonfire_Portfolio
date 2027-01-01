@@ -857,6 +857,8 @@ const recordFrames = (page) =>
       if (head && !lines.has(head)) lines.set(head, lines.size);
       rec.push({
         at: performance.now(),
+        // Typing follows the toy's capped frame clock; fades use wall time.
+        clockMs: window.__invitation.clock() * 1000,
         mark: window.__mark ?? '',
         line: head ? lines.get(head) : -1,
         letters: shown(),
@@ -1880,8 +1882,12 @@ test.describe('on a desktop', () => {
     for (const what of ['auto', 'next']) {
       expect(seen.fades.filter((f) => f.mark === what).length, `${what}: no fade`).toBe(0);
       const i = by[what];
-      const first = rec.findIndex((r, j) => j >= i && r.letters > 0);
-      expect(rec[first].at - rec[i].at, `${what}: no wait`).toBeLessThan(150);
+      const first = rec.findIndex((r, j) => j >= i && r.line === rec[i].line && r.letters > 0);
+      expect(first, `${what}: the new line starts typing`).toBeGreaterThanOrEqual(i);
+      // main.js caps each simulation step at 50 ms. A slow WebGL frame can take
+      // longer in wall time without adding a dialogue lead; measure that lead
+      // on the same clock as intro.step(t), retaining the 150 ms bound.
+      expect(rec[first].clockMs - rec[i].clockMs, `${what}: no wait`).toBeLessThan(150);
     }
     expect(rec[by.next].letters, 'Next: the line whole at once').toBe(rec[by.next].all);
     expect(errors).toEqual([]);
