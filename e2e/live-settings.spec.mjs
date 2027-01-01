@@ -630,7 +630,9 @@ test('Stats Overlay: U shows the frames, the particles and the show in a corner,
   await page.keyboard.press('Escape');
   // ?perf shows the same overlay, the setting off. Keep this shortcut test in
   // the free show: randomized scene arrivals share the temporary feedback line.
-  await page.evaluate(() => {
+  // Initialize the destination document after the old page flushes its settings
+  // on pagehide, but before the new app reads them.
+  await page.addInitScript(() => {
     const settings = JSON.parse(localStorage.getItem('bonfire-live') ?? '{}');
     localStorage.setItem('bonfire-live', JSON.stringify({ ...settings, scenes: 'off' }));
   });
