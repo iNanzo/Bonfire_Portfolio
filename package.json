@@ -41,7 +41,7 @@
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",
     "@fontsource/inter": "^5.3.2",
-    "@fontsource/pixelify-sans": "^5.3.1",
+    "@fontsource/pixelify-sans": "^6.0.0",
     "three": "^0.186.1"
   },
   "devDependencies": {

@@ -628,16 +628,22 @@ test('Stats Overlay: U shows the frames, the particles and the show in a corner,
   await page.locator('[data-set="stats"]').uncheck();
   await expect(overlay).toHaveCount(0);
   await page.keyboard.press('Escape');
-  // ?perf shows the same overlay, the setting off.
+  // ?perf shows the same overlay, the setting off. Keep this shortcut test in
+  // the free show: randomized scene arrivals share the temporary feedback line.
+  await page.evaluate(() => {
+    const settings = JSON.parse(localStorage.getItem('bonfire-live') ?? '{}');
+    localStorage.setItem('bonfire-live', JSON.stringify({ ...settings, scenes: 'off' }));
+  });
   await page.goto('/visualizer/?perf');
   await expect(page.locator('[data-stage]')).toHaveClass(/is-ready/, { timeout: 30_000 });
   await expect(overlay).toContainText('Frames', { timeout: 10_000 });
   await expect(overlay).toContainText('Particles');
-  // Starting the audio chooses a scene asynchronously and announces it in the same
-  // status line. Let that announcement finish before checking shortcut feedback.
+  // Enter live mode with scene announcements disabled by the fixture above.
   await page.click('[data-source="demo"]');
   await expect(page.locator('body')).toHaveAttribute('data-mode', 'live');
-  await expect(page.locator('[data-state]')).toContainText('Scene:');
+  await expect
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('bonfire-live') ?? '{}').scenes))
+    .toBe('off');
   // U there switches the setting; switched off, the note says ?perf keeps it showing (it does).
   await page.keyboard.press('u');
   await expect
